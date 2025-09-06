@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍽️ Sistema de Pedidos Restaurante</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 800px;
+            min-height: 90vh;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f5f5f5, #e8e8e8);
+            padding: 15px 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c5aa0;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .button-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary { background: linear-gradient(135deg, #4d79a4, #5e87b8); }
+        .btn-secondary { background: linear-gradient(135deg, #9966cc, #b380e6); }
+        .btn-success { background: linear-gradient(135deg, #28a745, #34ce57); }
+        .btn-warning { background: linear-gradient(135deg, #fd7e14, #ff8c42); }
+        .btn-danger { background: linear-gradient(135deg, #dc3545, #e85d75); }
+        .btn-dark { background: linear-gradient(135deg, #4d4d4d, #666666); }
+
+        .products-container {
+            flex: 1;
+            background: linear-gradient(135deg, #f8f9fa, #f1f2f6);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            overflow-y: auto;
+            max-height: 500px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .product-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-btn {
+            flex: 1;
+            padding: 15px;
+            background: linear-gradient(135deg, #4d4d4d, #666666);
+            color: white;
+            font-weight: bold;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .qty-btn {
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+
+        .qty-minus { background: linear-gradient(135deg, #dc3545, #e85d75); }
+        .qty-plus { background: linear-gradient(135deg, #28a745, #34ce57); }
+
+        .qty-label {
+            min-width: 30px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: relative;
+            margin: 5% auto;
+            padding: 25px;
+            width: 90%;
+            max-width: 600px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c5aa0;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+        }
+
+        .close:hover { color: #000; }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4d79a4;
+        }
+
+        .order-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .order-item.delivered {
+            background: rgba(40, 167, 69, 0.8);
+        }
+
+        .order-item-info {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+        }
+
+        .ingredient-label {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .success-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #28a745, #34ce57);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            font-weight: bold;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+            color: #333;
+        }
+
+        .category-btn {
+            width: 100%;
+            padding: 20px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .mesa-selector-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .mesa-option {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #4d79a4, #5e87b8);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .mesa-option:hover {
+            background: linear-gradient(135deg, #28a745, #34ce57);
+            transform: translateY(-2px);
+        }
+
+        .mesa-option.selected {
+            background: linear-gradient(135deg, #28a745, #34ce57);
+        }
+
+        @media (max-width: 600px) {
+            .button-row {
+                flex-direction: column;
+            }
+            
+            .product-item {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            
+            .quantity-controls {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header" id="header">
+            👋 Selecciona una mesa para empezar
+        </div>
+
+        <div class="button-row">
+            <button class="btn btn-primary" onclick="gestionarMesa()">🏠 Seleccionar Mesa</button>
+        </div>
+
+        <div class="button-row">
+            <button class="btn btn-warning" onclick="mostrarProductoPersonalizado()">+ Agregar Producto Personalizado</button>
+        </div>
+
+        <div class="products-container" id="productsContainer">
+            <!-- Contenido dinámico -->
+        </div>
+
+        <div class="button-row">
+            <button class="btn btn-success" onclick="finalizarPedidoActual()" style="width: 100%;">✅ Finalizar Pedido</button>
+        </div>
+
+        <div class="button-row">
+            <button class="btn btn-secondary" onclick="mostrarPedidosFinalizados()">📋 Pedidos Finalizados</button>
+        </div>
+    </div>
+
+    <!-- Modales -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal()">&times;</span>
+            <div class="modal-header" id="modalHeader">Modal</div>
+            <div id="modalBody">
+                <!-- Contenido dinámico -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let mesas = {};
+        let pedidosFinalizados = [];
+        let mesaActual = null;
+        let cantidadesTemp = {};
+        let mesaPersonalizadaSeleccionada = null;
+        let cantidadProductoPersonalizado = 1;
+
+        // Productos por categoría
+        const productos = {
+            "🍞 Tostadas": [
+                "Tostada de la casa", "Tostada Mixta", "Tostada aceite",
+                "Tostada tomate aceite", "Tostada tomate aguacate", "Tostada tomate Atun",
+                "Tostada Tomate Queso", "Tostada de pate", "Tostada tomate y york",
+                "🎨 Tostada Personalizada"
+            ],
+            "☕ Café": [
+                "☕ Café con leche", "☕ Café largo o cortado", "☕ Café manchado", "☕ Café solo", "☕ Café doble",
+                "☕ Café expresso doble", "☕ Café americano"
+            ],
+            "🥤 Bebidas y Zumos": [
+                "🥤 Coca-Cola Original", "🥤 Coca-Cola Zero", "🥤 Coca-Cola Zero Zero", "🍃 Fuze Tea Té Verde",
+                "🍑 Fuze Tea Melocotón", "🍊 Fanta Naranja", "🍋 Fanta Limón", "💧 Agua sin gas",
+                "💦 Agua con gas", "🍋 Aquarius Limón", "🍊 Aquarius Naranja", "🍍 Zumo de Piña",
+                "🍅 Zumo de Tomate", "🍑 Zumo de Melocotón", "🍊 Zumo de Naranja", "🍊 Zumo de Naranja Natural",
+                "🍷 Tinto de verano"
+            ],
+            "🍺 Cervezas": [
+                "🍺 Caña", "🚫🍺 Caña sin", "🍺 Alhambra Especial", "🍺 San Miguel",
+                "🍺 Estrella Galicia", "🍺 Mahou", "🍺 Amstel", "🍺 Cruzcampo",
+                "🍺 Alhambra Reserva Roja", "🍺 Alhambra Negra", "🍺 Victoria",
+                "🚫🍺 Alhambra Sin", "🚫🍺 Cruzcampo 0,0", "🚫🍺 Amstel 0,0", "🚫🍺 Mahou 0,0",
+                "🚫🍺 Alhambra Tostada 0,0", "🚫🍺 Mahou 0,0 Tostada", "🚫🍺 Amstel 0,0 Tostada",
+                "🚫🍺 Cruzcampo 0,0 Tostada", "🚫🍺 San Miguel 0,0 Tostada"
+            ],
+            "🍴 Tapas": [
+                "🍤 Tapa Croquetas de bacalao", "🍤 Tapa Buñuelos de bacalao", "🦐 Tapa Tortita de camarón", "🥙 Tapa Pincho moruno",
+                "🥩 Tapa Carne en salsa", "🥘 Tapa Pisto con huevo", "🍲 Tapa Callos", "🥪 Tapa Montaditos de lomo",
+                "🍔 Tapa Mini hamburguesa", "🧀 Tapa Queso", "🥓 Tapa Jamón", "🥩 Tapa Lomo a leña",
+                "🍗 Tapa Alita", "🥗 Tapa Ensaladilla rusa", "🌯 Tapa Fajita a la boloñesa"
+            ]
+
+        };
+
+        const categoriaColores = {
+            "🍺 Cervezas": "linear-gradient(135deg, #e6b800, #ffcc00)",
+            "🥤 Bebidas y Zumos": "linear-gradient(135deg, #3399e6, #4da6ff)",
+            "🍞 Tostadas": "linear-gradient(135deg, #cc9900, #e6b800)",
+            "☕ Café": "linear-gradient(135deg, #996633, #b37700)",
+            "🍴 Tapas": "linear-gradient(135deg, #e6669a, #ff80b3)"
+        };
+
+        // Ingredientes para tostadas personalizadas
+        const ingredientes = [
+            {texto: "🫒 Aceite", color: "linear-gradient(135deg, #cccc33, #e6e633)"},
+            {texto: "🍅 Tomate", color: "linear-gradient(135deg, #e64d4d, #ff6666)"},
+            {texto: "🥓 Jamón", color: "linear-gradient(135deg, #cc6666, #e67a7a)"},
+            {texto: "🥩 York", color: "linear-gradient(135deg, #b37f7f, #cc9999)"},
+            {texto: "🦃 Pavo", color: "linear-gradient(135deg, #996633, #b37700)"},
+            {texto: "🍖 Paté", color: "linear-gradient(135deg, #7f4d33, #994d00)"},
+            {texto: "🥑 Aguacate", color: "linear-gradient(135deg, #66cc66, #80e680)"},
+            {texto: "🐟 Atún", color: "linear-gradient(135deg, #4dcccc, #66e6e6)"},
+            {texto: "🧀 Queso", color: "linear-gradient(135deg, #e6e64d, #ffff66)"},
+            {texto: "🧀 Roquefort", color: "linear-gradient(135deg, #e6e64d, #ffff66)"}
+        ];
+
+        // Cargar datos al iniciar
+        function cargarDatos() {
+            const data = localStorage.getItem('pedidosData');
+            if (data) {
+                const parsed = JSON.parse(data);
+                mesas = parsed.mesas || {};
+                pedidosFinalizados = parsed.pedidosFinalizados || [];
+                
+                // Limpiar mesas vacías
+                Object.keys(mesas).forEach(mesa => {
+                    if (!mesas[mesa].items || mesas[mesa].items.length === 0) {
+                        delete mesas[mesa];
+                    }
+                });
+            }
+        }
+
+        // Guardar datos
+        function guardarDatos() {
+            const data = {
+                mesas: mesas,
+                pedidosFinalizados: pedidosFinalizados
+            };
+            localStorage.setItem('pedidosData', JSON.stringify(data));
+        }
+
+        // Actualizar header
+        function actualizarHeader() {
+            const header = document.getElementById('header');
+            if (mesaActual) {
+                const totalItems = mesas[mesaActual].items.reduce((sum, item) => sum + item.cantidad, 0);
+                header.textContent = `📍 ${mesaActual} | 🛒 Items: ${totalItems}`;
+                header.style.color = '#0d5c0d';
+            } else {
+                header.textContent = '👋 Selecciona una mesa para empezar';
+                header.style.color = '#2c5aa0';
+            }
+        }
+
+        // Mostrar categorías
+        function mostrarCategorias() {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = `
+                <div class="section-title">🍽️ Categorías de Productos</div>
+            `;
+            
+            Object.entries(categoriaColores).forEach(([categoria, color]) => {
+                const btn = document.createElement('button');
+                btn.className = 'category-btn';
+                btn.style.background = color;
+                btn.textContent = categoria;
+                btn.onclick = () => mostrarCategoria(categoria);
+                container.appendChild(btn);
+            });
+            
+            cantidadesTemp = {};
+        }
+
+        // Mostrar productos de una categoría
+        function mostrarCategoria(categoria) {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = `
+                <div class="section-title">${categoria}</div>
+            `;
+
+            productos[categoria].forEach(producto => {
+                const productItem = document.createElement('div');
+                productItem.className = 'product-item';
+                
+                cantidadesTemp[producto] = 0;
+                
+                productItem.innerHTML = `
+                    <button class="product-btn" ${producto.includes('Personalizada') ? 'onclick="mostrarPersonalizada()"' : ''}>
+                        ${producto}
+                    </button>
+                    <div class="quantity-controls">
+                        <button class="qty-btn qty-minus" onclick="cambiarCantidad('${producto}', -1)">-</button>
+                        <div class="qty-label" id="qty-${producto.replace(/\s+/g, '-')}">0</div>
+                        <button class="qty-btn qty-plus" onclick="cambiarCantidad('${producto}', 1)">+</button>
+                        ${!producto.includes('Personalizada') ? 
+                            `<button class="btn btn-success" onclick="agregarPedidoConCantidad('${producto}')">Agregar</button>` : 
+                            ''}
+                    </div>
+                `;
+                
+                container.appendChild(productItem);
+            });
+
+            // Botón volver
+            const backBtn = document.createElement('button');
+            backBtn.className = 'btn btn-dark';
+            backBtn.style.width = '100%';
+            backBtn.style.marginTop = '15px';
+            backBtn.textContent = '← Volver a Categorías';
+            backBtn.onclick = mostrarCategorias;
+            container.appendChild(backBtn);
+        }
+
+        // Cambiar cantidad
+        function cambiarCantidad(producto, cambio) {
+            cantidadesTemp[producto] = Math.max(0, (cantidadesTemp[producto] || 0) + cambio);
+            const labelId = 'qty-' + producto.replace(/\s+/g, '-');
+            const label = document.getElementById(labelId);
+            if (label) {
+                label.textContent = cantidadesTemp[producto];
+            }
+        }
+
+        // Agregar pedido con cantidad
+        function agregarPedidoConCantidad(producto) {
+            const cantidad = cantidadesTemp[producto] || 0;
+            if (cantidad > 0 && mesaActual) {
+                const items = mesas[mesaActual].items;
+                
+                // Buscar si ya existe
+                let encontrado = false;
+                items.forEach(item => {
+                    if (item.producto === producto && item.ingredientes === '') {
+                        item.cantidad += cantidad;
+                        encontrado = true;
+                    }
+                });
+
+                if (!encontrado) {
+                    items.push({
+                        producto: producto,
+                        cantidad: cantidad,
+                        ingredientes: '',
+                        entregado: false
+                    });
+                }
+
+                cantidadesTemp[producto] = 0;
+                const labelId = 'qty-' + producto.replace(/\s+/g, '-');
+                const label = document.getElementById(labelId);
+                if (label) {
+                    label.textContent = '0';
+                }
+
+                actualizarHeader();
+                mostrarMensaje(`✅ ${cantidad}x ${producto} agregado`);
+                guardarDatos();
+            }
+        }
+
+        // Mostrar mensaje de éxito
+        function mostrarMensaje(mensaje) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'success-message';
+            messageDiv.textContent = mensaje;
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                document.body.removeChild(messageDiv);
+            }, 2000);
+        }
+
+        // Gestionar mesa
+        function gestionarMesa() {
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div class="input-group">
+                    <input type="number" class="form-control" id="nuevaMesa" placeholder="Número nueva mesa">
+                </div>
+                <button class="btn btn-success" style="width: 100%; margin-bottom: 20px;" onclick="crearMesa()">+ Crear Mesa Nueva</button>
+                
+                <div class="section-title">📋 Mesas Activas:</div>
+                <div id="mesasExistentes"></div>
+            `;
+
+            // Mostrar mesas existentes
+            const mesasContainer = document.getElementById('mesasExistentes');
+            Object.keys(mesas).forEach(mesa => {
+                if (mesas[mesa].items && mesas[mesa].items.length > 0) {
+                    const totalItems = mesas[mesa].items.reduce((sum, item) => sum + item.cantidad, 0);
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-primary';
+                    btn.style.width = '100%';
+                    btn.style.marginBottom = '8px';
+                    btn.textContent = `${mesa} (${totalItems} items)`;
+                    btn.onclick = () => abrirMesa(mesa);
+                    mesasContainer.appendChild(btn);
+                }
+            });
+
+            document.getElementById('modalHeader').textContent = '🏠 Gestión de Mesas';
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        // Crear nueva mesa
+        function crearMesa() {
+            const input = document.getElementById('nuevaMesa');
+            if (input.value.trim()) {
+                mesaActual = `Mesa ${input.value.trim()}`;
+                if (!mesas[mesaActual]) {
+                    mesas[mesaActual] = {items: []};
+                }
+                cerrarModal();
+                actualizarHeader();
+                mostrarCategorias();
+                guardarDatos();
+            }
+        }
+
+        // Abrir mesa existente
+        function abrirMesa(mesa) {
+            mesaActual = mesa;
+            cerrarModal();
+            actualizarHeader();
+            mostrarCategorias();
+        }
+
+        // Mostrar tostada personalizada
+        function mostrarPersonalizada() {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = `
+                <div class="section-title">🎨 Crear Tostada Personalizada</div>
+                <div id="ingredientesContainer"></div>
+                <div style="margin: 20px 0; text-align: center;">
+                    <label style="font-weight: bold; margin-right: 15px;">📊 Cantidad:</label>
+                    <button class="qty-btn qty-minus" onclick="cambiarCantidadPersonalizada(-1)">-</button>
+                    <span id="cantidadPersonalizada" style="margin: 0 15px; font-size: 18px; font-weight: bold;">1</span>
+                    <button class="qty-btn qty-plus" onclick="cambiarCantidadPersonalizada(1)">+</button>
+                </div>
+                <button class="btn btn-success" style="width: 100%; margin: 15px 0;" onclick="confirmarPersonalizada()">
+                    Tomar Pedido Personalizado
+                </button>
+                <button class="btn btn-dark" style="width: 100%;" onclick="mostrarCategoria('🍞 Tostadas')">
+                    ← Volver
+                </button>
+            `;
+
+            const ingredientesContainer = document.getElementById('ingredientesContainer');
+            ingredientes.forEach((ingrediente, index) => {
+                const checkboxItem = document.createElement('div');
+                checkboxItem.className = 'checkbox-item';
+                checkboxItem.innerHTML = `
+                    <input type="checkbox" id="ing-${index}">
+                    <label class="ingredient-label" style="background: ${ingrediente.color};" for="ing-${index}">
+                        ${ingrediente.texto}
+                    </label>
+                `;
+                ingredientesContainer.appendChild(checkboxItem);
+            });
+        }
+
+        let cantidadPersonalizada = 1;
+
+        function cambiarCantidadPersonalizada(cambio) {
+            cantidadPersonalizada = Math.max(1, cantidadPersonalizada + cambio);
+            document.getElementById('cantidadPersonalizada').textContent = cantidadPersonalizada;
+        }
+
+        function confirmarPersonalizada() {
+            const ingredientesSeleccionados = [];
+            ingredientes.forEach((ingrediente, index) => {
+                const checkbox = document.getElementById(`ing-${index}`);
+                if (checkbox.checked) {
+                    ingredientesSeleccionados.push(ingrediente.texto.split(' ').slice(1).join(' '));
+                }
+            });
+
+            if (ingredientesSeleccionados.length > 0 && mesaActual) {
+                mesas[mesaActual].items.push({
+                    producto: "Tostada Personalizada",
+                    cantidad: cantidadPersonalizada,
+                    ingredientes: ingredientesSeleccionados.join(', '),
+                    entregado: false
+                });
+
+                actualizarHeader();
+                mostrarMensaje(`✅ ${cantidadPersonalizada}x Tostada Personalizada agregada`);
+                mostrarCategoria('🍞 Tostadas');
+                guardarDatos();
+            }
+        }
+
+        // Función mejorada para mostrar producto personalizado
+        function mostrarProductoPersonalizado() {
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div class="section-title">🎨 Agregar Producto Personalizado</div>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="productoPersonalizado" 
+                           placeholder="Ej: Ración de papas, Hamburguesa especial...">
+                </div>
+                
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                    <span style="font-weight: bold;">Cantidad:</span>
+                    <button class="qty-btn qty-minus" onclick="cambiarCantidadPersonalizadoProd(-1)">-</button>
+                    <span id="cantPersonalizadoProd" style="font-size: 18px; font-weight: bold; margin: 0 10px;">1</span>
+                    <button class="qty-btn qty-plus" onclick="cambiarCantidadPersonalizadoProd(1)">+</button>
+                </div>
+                
+                <div class="section-title" style="margin: 20px 0 10px 0;">Seleccionar Mesa:</div>
+                <div class="input-group">
+                    <input type="number" class="form-control" id="numeroMesaPersonalizada" placeholder="Número de mesa">
+                </div>
+                
+                <div class="mesa-selector-container" id="mesasDisponiblesContainer">
+                    <!-- Mesas se cargarán aquí -->
+                </div>
+                
+                <button class="btn btn-success" style="width: 100%; margin-top: 15px;" onclick="agregarProductoPersonalizado()">
+                    ✅ Agregar Producto
+                </button>
+            `;
+
+            // Cargar mesas disponibles
+            cargarMesasDisponibles();
+
+            document.getElementById('modalHeader').textContent = '🎨 Producto Personalizado';
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        // Cargar mesas disponibles para producto personalizado
+        function cargarMesasDisponibles() {
+            const container = document.getElementById('mesasDisponiblesContainer');
+            container.innerHTML = '';
+
+            // Agregar mesas existentes
+            Object.keys(mesas).forEach(mesa => {
+                const btn = document.createElement('button');
+                btn.className = 'mesa-option';
+                btn.textContent = mesa;
+                btn.onclick = () => seleccionarMesaPersonalizada(mesa, btn);
+                container.appendChild(btn);
+            });
+
+            // Listener para el input de número de mesa
+            const inputMesa = document.getElementById('numeroMesaPersonalizada');
+            inputMesa.addEventListener('input', function() {
+                const numeroMesa = this.value.trim();
+                if (numeroMesa) {
+                    const nombreMesa = `Mesa ${numeroMesa}`;
+                    // Buscar si ya existe el botón
+                    let botonExiste = false;
+                    const botones = container.querySelectorAll('.mesa-option');
+                    botones.forEach(btn => {
+                        if (btn.textContent === nombreMesa) {
+                            botonExiste = true;
+                            seleccionarMesaPersonalizada(nombreMesa, btn);
+                        }
+                    });
+
+                    // Si no existe, crear la mesa automáticamente
+                    if (!botonExiste) {
+                        if (!mesas[nombreMesa]) {
+                            mesas[nombreMesa] = {items: []};
+                        }
+                        seleccionarMesaPersonalizada(nombreMesa, null);
+                        // Recrear la lista de mesas
+                        cargarMesasDisponibles();
+                        // Reseleccionar la mesa
+                        const nuevoBoton = [...container.querySelectorAll('.mesa-option')].find(btn => btn.textContent === nombreMesa);
+                        if (nuevoBoton) {
+                            seleccionarMesaPersonalizada(nombreMesa, nuevoBoton);
+                        }
+                    }
+                }
+            });
+        }
+
+        // Seleccionar mesa para producto personalizado
+        function seleccionarMesaPersonalizada(mesa, boton) {
+            mesaPersonalizadaSeleccionada = mesa;
+            
+            // Quitar selección anterior
+            const container = document.getElementById('mesasDisponiblesContainer');
+            const botones = container.querySelectorAll('.mesa-option');
+            botones.forEach(btn => btn.classList.remove('selected'));
+            
+            // Marcar como seleccionado
+            if (boton) {
+                boton.classList.add('selected');
+            }
+
+            // Actualizar el input
+            const numeroMesa = mesa.replace('Mesa ', '');
+            document.getElementById('numeroMesaPersonalizada').value = numeroMesa;
+        }
+
+        function cambiarCantidadPersonalizadoProd(cambio) {
+            cantidadProductoPersonalizado = Math.max(1, cantidadProductoPersonalizado + cambio);
+            document.getElementById('cantPersonalizadoProd').textContent = cantidadProductoPersonalizado;
+        }
+
+        function agregarProductoPersonalizado() {
+            const producto = document.getElementById('productoPersonalizado').value.trim();
+            if (!producto) {
+                alert('⚠️ Ingresa el nombre del producto');
+                return;
+            }
+
+            if (!mesaPersonalizadaSeleccionada) {
+                alert('⚠️ Selecciona una mesa');
+                return;
+            }
+
+            // Asegurar que la mesa existe
+            if (!mesas[mesaPersonalizadaSeleccionada]) {
+                mesas[mesaPersonalizadaSeleccionada] = {items: []};
+            }
+
+            // Buscar si ya existe el mismo producto
+            const items = mesas[mesaPersonalizadaSeleccionada].items;
+            let encontrado = false;
+            items.forEach(item => {
+                if (item.producto === producto && item.ingredientes === 'PERSONALIZADO') {
+                    item.cantidad += cantidadProductoPersonalizado;
+                    encontrado = true;
+                }
+            });
+
+            if (!encontrado) {
+                items.push({
+                    producto: producto,
+                    cantidad: cantidadProductoPersonalizado,
+                    ingredientes: 'PERSONALIZADO',
+                    entregado: false
+                });
+            }
+
+            // Limpiar campos
+            document.getElementById('productoPersonalizado').value = '';
+            cantidadProductoPersonalizado = 1;
+            document.getElementById('cantPersonalizadoProd').textContent = '1';
+            mesaPersonalizadaSeleccionada = null;
+
+            guardarDatos();
+            mostrarMensaje(`✅ ${cantidadProductoPersonalizado}x ${producto} agregado a ${mesaPersonalizadaSeleccionada}`);
+            
+            if (mesaActual === mesaPersonalizadaSeleccionada) {
+                actualizarHeader();
+            }
+
+            cerrarModal();
+        }
+
+        // Mostrar pedido de una mesa
+        function mostrarPedidoMesa(mesa, editable = false) {
+            const items = mesas[mesa]?.items || [];
+            const totalItems = items.reduce((sum, item) => sum + item.cantidad, 0);
+            
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div class="section-title">🏠 ${mesa} - Total: ${totalItems} items</div>
+                <div id="pedidoItemsContainer" style="max-height: 400px; overflow-y: auto;"></div>
+                ${editable ? `
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="cerrarModal(); mostrarCategorias();">
+                            + Agregar Más Productos
+                        </button>
+                        <button class="btn btn-success" onclick="finalizarPedidoCompleto('${mesa}')">
+                            🏁 Finalizar Pedido Completo
+                        </button>
+                    </div>
+                ` : ''}
+            `;
+
+            const itemsContainer = document.getElementById('pedidoItemsContainer');
+            
+            if (items.length === 0) {
+                itemsContainer.innerHTML = '<div style="text-align: center; color: #666;">📭 Sin pedidos</div>';
+            } else {
+                items.forEach((item, index) => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = `order-item ${item.entregado ? 'delivered' : ''}`;
+                    
+                    let productoTexto = `🍽️ ${item.cantidad}x ${item.producto}`;
+                    if (item.ingredientes && item.ingredientes !== 'PERSONALIZADO') {
+                        productoTexto += `\n   📝 ${item.ingredientes}`;
+                    } else if (item.ingredientes === 'PERSONALIZADO') {
+                        productoTexto += '\n   🎨 Producto personalizado';
+                    }
+
+                    itemDiv.innerHTML = `
+                        <div class="order-item-info">${productoTexto}</div>
+                        ${editable ? `
+                            <button class="qty-btn qty-minus" onclick="editarCantidadPedido('${mesa}', ${index}, -1)">-</button>
+                            <button class="qty-btn qty-plus" onclick="editarCantidadPedido('${mesa}', ${index}, 1)">+</button>
+                            <button class="btn ${item.entregado ? 'btn-success' : 'btn-dark'}" 
+                                    onclick="cambiarEstadoEntrega('${mesa}', ${index})"
+                                    style="font-size: 10px; padding: 5px 8px;">
+                                ${item.entregado ? '✅ Entregado' : '⏳ Pendiente'}
+                            </button>
+                            <button class="btn btn-danger" onclick="eliminarProductoIndividual('${mesa}', ${index})"
+                                    style="font-size: 12px; padding: 5px 8px;">X</button>
+                        ` : ''}
+                    `;
+                    
+                    itemsContainer.appendChild(itemDiv);
+                });
+            }
+
+            document.getElementById('modalHeader').textContent = `📋 Pedido ${mesa}`;
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        // Editar cantidad de pedido
+        function editarCantidadPedido(mesa, itemIndex, cambio) {
+            const items = mesas[mesa].items;
+            if (itemIndex >= 0 && itemIndex < items.length) {
+                const nuevaCantidad = items[itemIndex].cantidad + cambio;
+                if (nuevaCantidad <= 0) {
+                    eliminarProductoIndividual(mesa, itemIndex);
+                } else {
+                    items[itemIndex].cantidad = nuevaCantidad;
+                    actualizarHeader();
+                    guardarDatos();
+                    mostrarPedidoMesa(mesa, true);
+                }
+            }
+        }
+
+        // Cambiar estado de entrega
+        function cambiarEstadoEntrega(mesa, itemIndex) {
+            const items = mesas[mesa].items;
+            if (itemIndex >= 0 && itemIndex < items.length) {
+                items[itemIndex].entregado = !items[itemIndex].entregado;
+                const estado = items[itemIndex].entregado ? 'entregado' : 'pendiente';
+                const producto = items[itemIndex].producto;
+                mostrarMensaje(`✅ ${producto} marcado como ${estado}`);
+                guardarDatos();
+                mostrarPedidoMesa(mesa, true);
+            }
+        }
+
+        // Eliminar producto individual
+        function eliminarProductoIndividual(mesa, itemIndex) {
+            const items = mesas[mesa].items;
+            if (itemIndex >= 0 && itemIndex < items.length) {
+                const producto = items[itemIndex].producto;
+                const cantidad = items[itemIndex].cantidad;
+                
+                if (confirm(`⚠️ ¿Eliminar ${cantidad}x ${producto}?\n\nEsta acción no se puede deshacer.`)) {
+                    items.splice(itemIndex, 1);
+                    actualizarHeader();
+                    guardarDatos();
+                    mostrarMensaje(`✅ ${producto} eliminado`);
+                    mostrarPedidoMesa(mesa, true);
+                }
+            }
+        }
+
+        // Finalizar pedido actual
+        function finalizarPedidoActual() {
+            if (mesaActual && mesas[mesaActual].items.length > 0) {
+                mostrarPedidoMesa(mesaActual, true);
+            } else {
+                alert('No hay pedido activo para finalizar');
+            }
+        }
+
+        // Finalizar pedido completo
+        function finalizarPedidoCompleto(mesa) {
+            const totalItems = mesas[mesa].items.reduce((sum, item) => sum + item.cantidad, 0);
+            
+            if (confirm(`🏁 ¿Finalizar completamente el pedido de ${mesa}?\n\n(${totalItems} items)\n\nSe moverá al historial.`)) {
+                // Crear entrada en historial
+                const fechaHora = new Date().toLocaleDateString('es-ES') + ' ' + new Date().toLocaleTimeString('es-ES');
+                const pedidoFinalizado = {
+                    mesa: mesa,
+                    items: [...mesas[mesa].items],
+                    fecha_finalizacion: fechaHora,
+                    total_items: totalItems
+                };
+
+                pedidosFinalizados.push(pedidoFinalizado);
+                
+                // Eliminar mesa
+                delete mesas[mesa];
+                
+                if (mesaActual === mesa) {
+                    mesaActual = null;
+                }
+
+                actualizarHeader();
+                guardarDatos();
+                cerrarModal();
+                mostrarMensaje(`🎉 Pedido de ${mesa} finalizado y guardado en historial`);
+            }
+        }
+
+        // Mostrar pedidos finalizados
+        function mostrarPedidosFinalizados() {
+            const modalBody = document.getElementById('modalBody');
+            
+            if (pedidosFinalizados.length === 0) {
+                modalBody.innerHTML = '<div style="text-align: center; color: #666;">📭 No hay pedidos finalizados aún.</div>';
+            } else {
+                modalBody.innerHTML = '<div id="pedidosFinalizadosContainer"></div>';
+                
+                const container = document.getElementById('pedidosFinalizadosContainer');
+                
+                // Mostrar más recientes primero
+                const pedidosOrdenados = [...pedidosFinalizados].sort((a, b) => 
+                    new Date(b.fecha_finalizacion) - new Date(a.fecha_finalizacion)
+                );
+
+                pedidosOrdenados.forEach(pedido => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-secondary';
+                    btn.style.width = '100%';
+                    btn.style.marginBottom = '8px';
+                    btn.style.textAlign = 'center';
+                    btn.innerHTML = `✅ ${pedido.mesa}<br>🕐 ${pedido.fecha_finalizacion}<br>📦 ${pedido.total_items} items`;
+                    btn.onclick = () => mostrarDetalleFinalizado(pedido);
+                    container.appendChild(btn);
+                });
+
+                // Botón limpiar historial
+                if (pedidosFinalizados.length > 0) {
+                    const btnLimpiar = document.createElement('button');
+                    btnLimpiar.className = 'btn btn-danger';
+                    btnLimpiar.style.width = '100%';
+                    btnLimpiar.style.marginTop = '20px';
+                    btnLimpiar.textContent = '🗑️ Limpiar Todo el Historial';
+                    btnLimpiar.onclick = limpiarHistorial;
+                    container.appendChild(btnLimpiar);
+                }
+            }
+
+            document.getElementById('modalHeader').textContent = '📋 Pedidos Finalizados - Historial';
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        // Mostrar detalle de pedido finalizado
+        function mostrarDetalleFinalizado(pedido) {
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div class="section-title">✅ ${pedido.mesa} - FINALIZADO<br>🕐 ${pedido.fecha_finalizacion}</div>
+                <div id="detalleFinalizadoContainer" style="max-height: 400px; overflow-y: auto;"></div>
+            `;
+
+            const container = document.getElementById('detalleFinalizadoContainer');
+            
+            pedido.items.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'order-item delivered';
+                
+                let productoTexto = `🍽️ ${item.cantidad}x ${item.producto}`;
+                if (item.ingredientes && item.ingredientes !== 'PERSONALIZADO') {
+                    productoTexto += `\n   📝 ${item.ingredientes}`;
+                } else if (item.ingredientes === 'PERSONALIZADO') {
+                    productoTexto += '\n   🎨 Producto personalizado';
+                }
+                
+                const estadoTexto = item.entregado ? '✅ Entregado' : '⏳ Pendiente';
+                productoTexto += `\n   ${estadoTexto}`;
+
+                itemDiv.innerHTML = `<div class="order-item-info">${productoTexto}</div>`;
+                container.appendChild(itemDiv);
+            });
+
+            document.getElementById('modalHeader').textContent = '📋 Detalle Pedido Finalizado';
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        // Limpiar historial
+        function limpiarHistorial() {
+            if (confirm(`⚠️ ¿Eliminar TODOS los pedidos finalizados del historial?\n\n(${pedidosFinalizados.length} pedidos)\n\nEsta acción no se puede deshacer.`)) {
+                pedidosFinalizados = [];
+                guardarDatos();
+                mostrarMensaje('✅ Historial limpiado correctamente');
+                mostrarPedidosFinalizados();
+            }
+        }
+
+        // Cerrar modal
+        function cerrarModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                cerrarModal();
+            }
+        }
+
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarDatos();
+            actualizarHeader();
+            mostrarCategorias();
+        });
+    </script>
+</body>
+</html>
